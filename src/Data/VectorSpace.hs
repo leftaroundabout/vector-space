@@ -47,6 +47,66 @@ import Data.VectorSpace.Generic
 import qualified GHC.Generics as Gnrx
 import GHC.Generics (Generic, (:*:)(..))
 
+
+
+-- | The class of scalars of vector spaces that have a real-valued norm.
+--   The purpose of this is to unify the norms of real and complex vector
+--   spaces: the norm should be real in either case.
+--
+--   Mathematically, `NormedScalar` is a class of associative algebras
+--   over some subfield of ℝ that also has a group homomorphism, up to
+--   negation, back into the field.
+--
+--   Laws:
+--
+--   @
+--   'fromReal' (a + b) ≡ 'fromReal' a + 'fromReal' b :: s
+--          ∀ a, b :: 'RealPart' s
+--
+--   'fromReal' r * (x * y) ≡ ('fromReal' r * x) * y ≡ x * ('fromReal' r * y)
+--          ∀ (r :: 'RealPart' s) (x, y :: s)
+--
+--   'modulus' (x * y) = 'modulus' x * 'modulus' y
+--          ∀ x, y :: s
+--
+--   'modulus' ('fromReal' r :: s) ≡ 'abs' r
+--          ∀ r :: 'RealPart' s
+--   @
+class (Num s, Real (RealPart s)) => NormedScalar s where
+  type RealPart s
+  -- | The ring homomorphism that embeds the real axis into the full type
+  --   of scalars. If @s@ is itself real, this should be the identity.
+  --   If it is complex, it should add a zero imaginary part.
+  fromReal :: RealPart s -> s
+  -- | Like 'abs', but omitting the zero imaginary part
+  --   in the complex case.
+  modulus :: s -> RealPart s
+
+#define RealNormedScalar(t) \
+  instance NormedScalar (t) where \
+    { type RealPart (t) = (t) \
+    ; fromReal = id \
+    ; modulus = abs }
+
+RealNormedScalar(Int)
+RealNormedScalar(Integer)
+RealNormedScalar(Double)
+RealNormedScalar(Float)
+RealNormedScalar(CSChar)
+RealNormedScalar(CInt)
+RealNormedScalar(CShort)
+RealNormedScalar(CLong)
+RealNormedScalar(CLLong)
+RealNormedScalar(CIntMax)
+RealNormedScalar(CDouble)
+RealNormedScalar(CFloat)
+
+instance RealFloat a => NormedScalar (Complex a) where
+  type RealPart (Complex a) = a
+  fromReal x = x :+ 0
+  modulus (x :+ y) = sqrt (x^2 + y^2)
+
+
 infixr 7 *^
 
 -- | Vector space @v@.

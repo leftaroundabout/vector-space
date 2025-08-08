@@ -142,22 +142,23 @@ instance Integral a => VectorSpace (Ratio a) where
   (*^) = (*)
 instance Integral a => InnerSpace  (Ratio a) where (<.>) = (*)
 
-instance (RealFloat v, VectorSpace v) => VectorSpace (Complex v) where
-  type Scalar (Complex v) = Scalar v
-  s*^(u :+ v) = s*^u :+ s*^v
+instance VectorSpace v => VectorSpace (Complex v) where
+  type Scalar (Complex v) = Complex (Scalar v)
+  (x:+y)*^(u :+ v) = (x*^u ^-^ y*^v) :+ (x*^v ^+^ y*^u)
 
-instance (RealFloat v, InnerSpace v)
-     => InnerSpace (Complex v) where
-  (u :+ v) <.> (u' :+ v') = (u <.> u') ^+^ (v <.> v')
+-- | This definition has the inner product be linear in the left argument and anti-linear
+--   in the right one. This is the most common convention in maths and physics (but note
+--   some signal processing libraries do it the other way around).
+instance InnerSpace v => InnerSpace (Complex v) where
+  (x :+ y) <.> (x' :+ y') = (x<.>x' ^+^ y<.>y') :+ (y<.>x' ^-^ x<.>y')
+--(μ:+ν)(x :+ y) <.> (x' :+ y')
+--    ≡ ((μx−νy) :+ (μy+νx)) <.> (x' :+ y')
+--    ≡ ((μx−νy)<.>x' + (μy+νx)<.>y') :+ ((μy+νx)<.>x' − (μx−νy)<.>y')
+--    ≡ (μx<.>x' − νy<.>x' + μy<.>y' + νx<.>y') :+ (μy<.>x' + νx<.>x' − μx<.>y' + νy<.>y')
+--    ≡ (μ(x<.>x' + y<.>y') − ν(y<.>x' − x<.>y')) :+ (μ(y<.>x' − x<.>y') + ν(x<.>x' + y<.>y'))
+--    ≡ (μ:+ν)((x<.>x' + y<.>y') :+ (y<.>x' − x<.>y'))
+--    ≡ (μ:+ν)((x :+ y) <.> (x' :+ y')), proving linearity in the left argument
 
--- Hm.  The 'RealFloat' constraint is unfortunate here.  It's due to a
--- questionable decision to place 'RealFloat' into the definition of the
--- 'Complex' /type/, rather than in functions and instances as needed.
-
--- instance (VectorSpace u,VectorSpace v, s ~ Scalar u, s ~ Scalar v)
---          => VectorSpace (u,v) where
---   type Scalar (u,v) = Scalar u
---   s *^ (u,v) = (s*^u,s*^v)
 
 instance ( VectorSpace u, s ~ Scalar u
          , VectorSpace v, s ~ Scalar v )

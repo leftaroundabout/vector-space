@@ -94,10 +94,10 @@ ScalarType(CFloat)
 ScalarType(CDouble)
 ScalarTypeCon(Integral a,Ratio a)
 
-instance (RealFloat v, AdditiveGroup v) => AdditiveGroup (Complex v) where
+instance AdditiveGroup v => AdditiveGroup (Complex v) where
   zeroV   = zeroV :+ zeroV
-  (^+^)   = (+)
-  negateV = negate
+  (x:+y)^+^(x':+y') = (x^+^x') :+ (y^+^y')
+  negateV (x:+y) = negateV x :+ negateV y
 
 -- Hm.  The 'RealFloat' constraint is unfortunate here.  It's due to a
 -- questionable decision to place 'RealFloat' into the definition of the

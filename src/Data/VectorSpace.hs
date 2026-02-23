@@ -143,12 +143,12 @@ instance Integral a => VectorSpace (Ratio a) where
 instance Integral a => InnerSpace  (Ratio a) where (<.>) = (*)
 
 instance (RealFloat v, VectorSpace v) => VectorSpace (Complex v) where
-  type Scalar (Complex v) = Scalar v
-  s*^(u :+ v) = s*^u :+ s*^v
+  type Scalar (Complex v) = Complex v
+  s *^ u = s * u
 
 instance (RealFloat v, InnerSpace v)
      => InnerSpace (Complex v) where
-  (u :+ v) <.> (u' :+ v') = (u <.> u') ^+^ (v <.> v')
+  u <.> v = u * v
 
 -- Hm.  The 'RealFloat' constraint is unfortunate here.  It's due to a
 -- questionable decision to place 'RealFloat' into the definition of the

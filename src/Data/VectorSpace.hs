@@ -148,7 +148,7 @@ instance (RealFloat v, VectorSpace v) => VectorSpace (Complex v) where
 
 instance (RealFloat v, InnerSpace v)
      => InnerSpace (Complex v) where
-  u <.> v = u * v
+  u <.> v = conjugate u * v
 
 -- Hm.  The 'RealFloat' constraint is unfortunate here.  It's due to a
 -- questionable decision to place 'RealFloat' into the definition of the

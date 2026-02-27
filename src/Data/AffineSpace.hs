@@ -26,6 +26,7 @@ import Control.Applicative (liftA2)
 #endif
 import Data.Ratio
 import Foreign.C.Types (CSChar, CInt, CShort, CLong, CLLong, CIntMax, CFloat, CDouble)
+import Data.Complex (Complex)
 import Control.Arrow(first)
 
 import Data.VectorSpace
@@ -126,6 +127,11 @@ ScalarType(CIntMax)
 ScalarType(CDouble)
 ScalarType(CFloat)
 ScalarTypeCon(Integral a,Ratio a)
+
+instance (RealFloat a, AdditiveGroup a) => AffineSpace (Complex a) where
+  type Diff (Complex a) = Complex a
+  (.-.) = (-)
+  (.+^) = (+)
 
 instance (AffineSpace p, AffineSpace q) => AffineSpace (p,q) where
   type Diff (p,q)   = (Diff p, Diff q)
